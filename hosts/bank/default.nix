@@ -273,11 +273,16 @@ in
       # instants; `.backup` takes a read lock and emits a checkpointed
       # standalone copy instead, with no downtime for Shoko. Writing .tmp and
       # renaming keeps an hourly sanoid snapshot from catching a partial file.
-      for db in JMMServer Quartz; do
-        sqlite3 "$src/SQLite/$db.db3" ".backup '$dst/SQLite/$db.db3.tmp'"
-        chown 3001:3001 "$dst/SQLite/$db.db3.tmp"
-        mv -f "$dst/SQLite/$db.db3.tmp" "$dst/SQLite/$db.db3"
+      # Every *.db3 is copied rather than a fixed list: the file names come from
+      # settings-server.json and the set of DBs differs between Shoko versions.
+      shopt -s nullglob
+      for path in "$src"/SQLite/*.db3; do
+        db=$(basename "$path")
+        sqlite3 "$path" ".backup '$dst/SQLite/$db.tmp'"
+        chown 3001:3001 "$dst/SQLite/$db.tmp"
+        mv -f "$dst/SQLite/$db.tmp" "$dst/SQLite/$db"
       done
+      shopt -u nullglob
 
       # A .backup output is checkpointed, so a leftover WAL beside it is a
       # mismatched pair SQLite may refuse or misread at restore time.
