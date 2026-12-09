@@ -36,6 +36,10 @@
       url = "github:noctalia-dev/noctalia";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Luciole, noctalia's Wayland file manager. No nixpkgs follows: its
+    # packages are served from noctalia.cachix.org only when built against
+    # luciole's own pinned nixpkgs.
+    luciole.url = "github:noctalia-dev/luciole";
     noctalia-greeter = {
       url = "github:noctalia-dev/noctalia-greeter";
       inputs.nixpkgs.follows = "nixpkgs";

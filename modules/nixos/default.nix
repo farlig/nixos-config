@@ -21,6 +21,7 @@
     inputs.chaotic.nixosModules.default
     inputs.stylix.nixosModules.stylix
     inputs.noctalia-greeter.nixosModules.default
+    inputs.luciole.nixosModules.default
     inputs.home-manager.nixosModules.home-manager
   ];
 }

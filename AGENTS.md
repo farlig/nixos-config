@@ -21,9 +21,9 @@ Anton's NixOS configuration, a Nix flake on `nixpkgs` unstable. Three hosts:
   the box up from scratch.
 
 Desktop stack (antonixos + xps13 only): **niri** (Wayland compositor),
-**noctalia** shell + greeter, **stylix** theming (catppuccin-mocha), kitty,
-yazi, neovim (LazyVim), zsh. home-manager is wired in as a NixOS module for
-user `anton` on every host; bank gets a lean headless profile.
+**noctalia** shell + greeter, **luciole** file manager, **stylix** theming
+(catppuccin-mocha), kitty, yazi, neovim (LazyVim), zsh. home-manager is wired
+in as a NixOS module for user `anton` on every host; bank gets a lean headless profile.
 
 antonixos and bank are the machines this config is deployed to. xps13's host
 files stay in the repo and must keep evaluating, but the laptop is not currently
@@ -77,7 +77,7 @@ modules/nixos/                shared config, split by concern
                               users, caches + system.stateVersion. ALL hosts get this.
   default.nix                 the desktop/laptop bundle: base.nix + GUI modules below
                               + external flake modules (chaotic, stylix, noctalia-greeter,
-                              home-manager). antonixos/xps13 import this; bank does NOT.
+                              luciole, home-manager). antonixos/xps13 import this; bank does NOT.
                               niri is nixpkgs' own programs.niri module (no flake input).
   nix.nix                     nix daemon settings, GC, allowUnfree, insecure pkgs
   boot.nix                    EFI vars only (bootloader is per-host; quiet/splash boot
@@ -89,7 +89,8 @@ modules/nixos/                shared config, split by concern
                               /mnt/vault (desktop bundle only — bank is the server)
   audio.nix                   PipeWire (+rtkit)
   desktop.nix                 niri, greeter, quiet/plymouth boot, fonts, xdg portals,
-                              noctalia greeter polkit, kdeconnect (+firewall ports)
+                              luciole + gvfs + its file-chooser portal, noctalia
+                              greeter polkit, kdeconnect (+firewall ports)
   packages.nix                desktop-host packages (incl. the noctalia shell and helium
                               from flake inputs, and a wrapped equibop for the IPU6 webcam)
                               + SUDO_ASKPASS (NOT on bank)
@@ -127,7 +128,9 @@ home/
     twintail.nix              antonixos: twintail launcher (Flathub Flatpak)
     sober.nix                 antonixos: sober roblox player (Flathub Flatpak)
     stylix.nix                per-app stylix opt-outs (kitty/noctalia/yazi)
-    termfilechooser.nix       file-chooser portal wired to yazi-in-kitty
+    luciole.nix               luciole as default file manager: folder/archive mime
+                              defaults + the FileManager1 D-Bus override
+    termfilechooser.nix       old file chooser (yazi-in-kitty); kept, import commented out
 ```
 
 ## Build & verify
@@ -190,8 +193,12 @@ home/
   fails on the clobbered file at the next-but-one rebuild).
   noctalia applies its own Catppuccin theme + templates to btop/kitty/niri/neovim/
   obsidian/yazi (see `home/programs/noctalia.nix` `theme.templates`).
-- **The file picker** → termfilechooser → yazi in kitty (`home/programs/termfilechooser.nix`
-  + portal config in `modules/nixos/desktop.nix`).
+- **The file manager / file picker** → luciole: package, gvfs and the FileChooser
+  portal in `modules/nixos/desktop.nix`; default-app + FileManager1 wiring in
+  `home/programs/luciole.nix`. The previous yazi-in-kitty termfilechooser setup is
+  kept commented out (desktop.nix portal block, the `termfilechooser.nix` import in
+  `home/default.nix`, and the portal-restart line in each `config-<host>.kdl`) —
+  swap all three back together to revert.
 - **A URL-scheme / default-app handler** (e.g. `discord://` → equibop) →
   `xdg.mimeApps.defaultApplications` in `home/default.nix`.
 - **A udev rule / peripheral access** → `hosts/antonixos/udev.nix` (one file for
@@ -273,7 +280,7 @@ kernel: ZFS needs a kernel with a matching module, so its kernel stays unset
     Don't remove it or xps13 loses GPU accel.
   - **Portal FileChooser** — the module defines `xdg.portal.config.niri` itself
     (and sets FileChooser to gtk because `programs.niri.useNautilus = false`), so
-    desktop.nix must `lib.mkForce` the niri FileChooser to `termfilechooser`.
+    desktop.nix must `lib.mkForce` the niri FileChooser to `luciole` (gtk fallback).
     `wayland-session.nix` (pulled in by the module) already adds the gtk portal
     and enables dconf/polkit/gnome-keyring, so those aren't re-declared.
   Stylix has no niri target, so there is **no** `stylix.targets.niri` opt-out —

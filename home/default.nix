@@ -14,7 +14,10 @@
     ./programs/vicinae.nix
     ./programs/idle.nix
     ./programs/stylix.nix
-    ./programs/termfilechooser.nix
+    # Previous file chooser (yazi in kitty); pairs with the commented-out
+    # termfilechooser portal block in modules/nixos/desktop.nix.
+    # ./programs/termfilechooser.nix
+    ./programs/luciole.nix
     ./programs/comma.nix
     lazyvim.homeManagerModules.default
   ] ++ (

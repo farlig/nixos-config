@@ -1,4 +1,4 @@
-{ pkgs, lib, ... }:
+{ pkgs, lib, inputs, ... }:
 
 # The graphical session shared by the desktop hosts: niri, its greeter, the
 # file-chooser portal, fonts and the polkit agent. Pulled in by ./default.nix,
@@ -6,9 +6,19 @@
 {
   programs.niri.enable = true;
 
-  # We run our own file chooser (termfilechooser, below) and don't want the
-  # nautilus portal dependency pulled in.
+  # We run our own file chooser (luciole, below) and don't want the nautilus
+  # portal dependency pulled in.
   programs.niri.useNautilus = false;
+
+  # Luciole, the file manager and file-chooser portal. Its package ships the
+  # portal and the org.freedesktop.FileManager1 D-Bus service; making it the
+  # default is done per-user in home/programs/luciole.nix. Trash and remote
+  # locations (sftp/smb/WebDAV) go through GVfs, which its module leaves off.
+  programs.luciole = {
+    enable = true;
+    package = inputs.luciole.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  };
+  services.gvfs.enable = true;
 
   # The niri module doesn't enable the GPU stack. xps13 (Intel) relies on this;
   # antonixos overrides it with its own explicit hardware.graphics block.
@@ -98,12 +108,23 @@
 
   # The niri module already sets config.niri.default = [ "gnome" "gtk" ] and adds
   # the gnome/gtk portals; it also points niri's FileChooser at gtk (because
-  # useNautilus is off), so force that one back to our terminal file chooser.
+  # useNautilus is off), so force that one to luciole, with gtk as fallback.
   xdg.portal = {
-    extraPortals = [ pkgs.xdg-desktop-portal-termfilechooser ];
+    extraPortals = [ inputs.luciole.packages.${pkgs.stdenv.hostPlatform.system}.default ];
     config = {
-      common."org.freedesktop.impl.portal.FileChooser" = "termfilechooser";
-      niri."org.freedesktop.impl.portal.FileChooser" = lib.mkForce "termfilechooser";
+      common."org.freedesktop.impl.portal.FileChooser" = [ "luciole" "gtk" ];
+      niri."org.freedesktop.impl.portal.FileChooser" = lib.mkForce [ "luciole" "gtk" ];
     };
   };
+
+  # Previous file chooser: termfilechooser running yazi in kitty (its user
+  # config is home/programs/termfilechooser.nix). Swap these in for the block
+  # above to go back to it.
+  # xdg.portal = {
+  #   extraPortals = [ pkgs.xdg-desktop-portal-termfilechooser ];
+  #   config = {
+  #     common."org.freedesktop.impl.portal.FileChooser" = "termfilechooser";
+  #     niri."org.freedesktop.impl.portal.FileChooser" = lib.mkForce "termfilechooser";
+  #   };
+  # };
 }
