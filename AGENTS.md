@@ -57,6 +57,13 @@ hosts/
   antonixos/server-picker-x.nix  Server Picker X release binary (via nix-ld); its
                               `sudo iptables` goes through a pkexec helper into its
                               own chain ahead of nixos-fw
+  antonixos/eac/              Easy Anti-Cheat Linux v2 boot (Fortnite): the `eac`
+                              specialisation on CachyOS's signed EAC kernel, its boot
+                              entry for the signed systemd-boot, eac-setup/-reboot/-status
+  antonixos/eac/packages.nix  the CachyOS binaries (kernel, nvidia-open, systemd-boot, CA)
+                              + NVIDIA userspace at the matching version
+  antonixos/eac/kernel-config CONFIG_ lines of that kernel (from its -headers package)
+  antonixos/epic-games-launcher.nix  Epic's Linux .deb, run in a steam-run that shares /tmp
   antonixos/hardware-configuration.nix
   xps13/default.nix           laptop specifics (systemd-boot, resume from the
                               LUKS swap, bluetooth/upower, power mgmt, fwupd,
@@ -212,7 +219,7 @@ host file, not in a shared module.
 | Disk encryption | none                          | LUKS2 (root + swap, one passphrase) | none                            |
 | Power/peripherals | bluetooth                   | thermald, auto-cpufreq, powertop, bluetooth, upower | none            |
 | Firmware    | none                              | fwupd/LVFS                         | none                             |
-| Extras      | Steam, gamescope, protontricks, sbctl, nix-ld, QMK/Wooting udev | fprintd fingerprint, Bitwarden via Flatpak, suspend-then-hibernate | ZFS+sanoid, Docker, NFS server, subnet router, sshd |
+| Extras      | Steam, gamescope, protontricks, sbctl, nix-ld, QMK/Wooting udev, EAC boot + Epic launcher | fprintd fingerprint, Bitwarden via Flatpak, suspend-then-hibernate | ZFS+sanoid, Docker, NFS server, subnet router, sshd |
 
 fwupd is laptop-only — never add it to antonixos. bank must NOT use the CachyOS
 kernel: ZFS needs a kernel with a matching module, so its kernel stays unset
@@ -351,6 +358,29 @@ kernel: ZFS needs a kernel with a matching module, so its kernel stays unset
   session should handle has to be listed there — including the ones an app would
   otherwise claim for itself on first launch (`discord://`, `claude-cli://`,
   grimoire's, …).
+- **The EAC boot (`hosts/antonixos/eac/`) only works with CachyOS's files
+  untouched.** Easy Anti-Cheat Linux v2 accepts a boot only if the kernel, its
+  modules and the boot manager carry the CachyOS EAC CA's signature *alone* and
+  the boot was verified + measured into the TPM. Consequences:
+  - The kernel can't be built or patched here; it is CachyOS's prebuilt package,
+    unpacked as-is (`dontFixup`). `kernel.override` throws on `kernelPatches`.
+    Only CachyOS-signed modules load (`module.sig_enforce=1`), so any
+    out-of-tree module (v4l2loopback etc.) is absent in that boot.
+  - Kernel, nvidia-open modules and NVIDIA userspace bump together; the userspace
+    version must equal the nvidia-open package's `nvidia-utils=` dependency, which
+    usually isn't a version nixpkgs has, hence `mkDriver` with own hashes. The
+    steps are in the header of `eac/packages.nix`.
+  - Limine neither verifies nor measures, so the EAC boot goes through CachyOS's
+    signed systemd-boot at `EFI/cachyos-eac/` via the "CachyOS EAC" firmware
+    entry + BootNext (`eac-reboot`). `boot.loader.limine.extraInstallCommands`
+    rewrites its one entry from the default generation's specialisation on every
+    rebuild. Picking the specialisation in the Limine menu boots fine but fails EAC.
+  - Never `sbctl sign` anything under `EFI/cachyos-eac/` or
+    `<ESP>/<machine-id>/linux-cachyos-eac/` (a second signature fails EAC), and
+    don't switch antonixos to lanzaboote/UKIs.
+  - The CachyOS EAC CA is appended to the firmware `db` (one-time `eac-setup`,
+    backups in `/var/lib/eac-setup`). Fortnite: use DirectX 12 rendering, not
+    "Performance" mode, which can hang NVIDIA GPUs (Xid 109).
 - **vicinae's calculator must use the Qalculate backend.** Its default backend,
   numen, passes `QLocale::system().name()` into `std::locale`. Qt's locale name
   carries no codeset (`en_DK`), glibc only has `en_DK.UTF-8`, and the bare name

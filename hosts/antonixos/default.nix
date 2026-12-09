@@ -7,6 +7,7 @@
     ../../modules/nixos
     ./hardware-configuration.nix
     ./udev.nix
+    ./eac
   ];
 
   networking.hostName = "antonixos";
@@ -45,6 +46,7 @@
     sbctl
     xkeyboard_config # XKB layout data at a stable path, for foreign binaries
     desktop-file-utils # update-desktop-database, which desktop apps shell out to
+    (callPackage ./epic-games-launcher.nix { })
     (callPackage ./server-picker-x.nix {
       iptables = config.networking.firewall.package;
     })

@@ -16,7 +16,9 @@
       la = "eza -lah --git --group-directories-first --icons=auto";
       lt = "eza -T -L 2 --icons=auto";
       cat = "bat";
-      update = "sudo nixos-rebuild switch --flake ~/nixos-config#$HOST";
+      # In the EAC boot, activate the eac specialisation: the main config's NVIDIA
+      # userspace doesn't match the signed kernel module loaded there.
+      update = "sudo nixos-rebuild switch --flake ~/nixos-config#$HOST $([[ $(uname -r) == *-cachyos-eac ]] && echo --specialisation eac)";
       # Bump every flake input in flake.lock (doesn't rebuild — run `update` after).
       flupdate = "nix flake update --flake ~/nixos-config";
       # Deploy the headless `bank` server from here: build the closure locally,
