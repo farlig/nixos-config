@@ -2,6 +2,9 @@
 
 # antonixos — the desktop. Everything here is specific to this machine;
 # shared configuration lives in ../../modules/nixos.
+let
+  epic-games-launcher = pkgs.callPackage ./epic-games-launcher.nix { };
+in
 {
   imports = [
     ../../modules/nixos
@@ -46,11 +49,13 @@
     sbctl
     xkeyboard_config # XKB layout data at a stable path, for foreign binaries
     desktop-file-utils # update-desktop-database, which desktop apps shell out to
-    (callPackage ./epic-games-launcher.nix { })
+    epic-games-launcher
     (callPackage ./server-picker-x.nix {
       iptables = config.networking.firewall.package;
     })
   ];
+
+  system.extraDependencies = [ epic-games-launcher.src ];
 
   # Expose share/X11 (XKB layout data) on the system path.
   environment.pathsToLink = [ "/share/X11" ];

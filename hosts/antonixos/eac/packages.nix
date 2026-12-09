@@ -175,19 +175,17 @@ let
   };
 
   # CachyOS's own eac-status check, unmodified, pointed at the CA in the store.
+  settings = unpackArch {
+    pname = "cachyos-settings-eac-status";
+    version = "1.4.9-1";
+    src = fetchurl {
+      name = "cachyos-settings-1.4.9-1-any.pkg.tar.zst";
+      url = "${mirror}/cachyos-settings-1%3A1.4.9-1-any.pkg.tar.zst";
+      hash = "sha256-fY+B6bRuBeSqERsZX7mZRXn6NBmD0L++ESOrJMyA8Cw=";
+    };
+    install = "install -Dm755 usr/bin/eac-status $out/bin/eac-status";
+  };
   eacStatus =
-    let
-      settings = unpackArch {
-        pname = "cachyos-settings-eac-status";
-        version = "1.4.9-1";
-        src = fetchurl {
-          name = "cachyos-settings-1.4.9-1-any.pkg.tar.zst";
-          url = "${mirror}/cachyos-settings-1%3A1.4.9-1-any.pkg.tar.zst";
-          hash = "sha256-fY+B6bRuBeSqERsZX7mZRXn6NBmD0L++ESOrJMyA8Cw=";
-        };
-        install = "install -Dm755 usr/bin/eac-status $out/bin/eac-status";
-      };
-    in
     pkgs.runCommand "eac-status" { nativeBuildInputs = [ pkgs.makeWrapper ]; } ''
       makeWrapper ${pkgs.bash}/bin/bash $out/bin/eac-status \
         --add-flags ${settings}/bin/eac-status \
@@ -205,4 +203,7 @@ let
 in
 {
   inherit kernel linuxPackages nvidia nvidiaModules systemdBoot signingKey eacStatus;
+  # The downloaded packages. CachyOS's mirror only keeps the current version,
+  # so these are kept in the store for rebuilds after a nixpkgs bump.
+  sources = map (p: p.src) [ kernel nvidiaModules systemdBoot signingKey settings ];
 }

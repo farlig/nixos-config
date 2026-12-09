@@ -52,5 +52,7 @@ symlinkJoin {
     mkdir -p $out/share
     ln -s ${unwrapped}/share/applications ${unwrapped}/share/icons $out/share/
   '';
+  # The .deb, for system.extraDependencies: Epic's CDN only serves current builds.
+  passthru.src = unwrapped.src;
   meta.license = lib.licenses.unfree;
 }

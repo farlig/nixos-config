@@ -230,6 +230,8 @@ in
     "d /usr/lib/systemd/system/sockets.target.d 0755 root root -"
   ];
 
+  system.extraDependencies = eac.sources;
+
   environment.systemPackages = [
     setup
     reboot
