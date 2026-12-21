@@ -9,6 +9,15 @@
 {
   services.flatpak.packages = [ "org.vinegarhq.Sober" ];
 
+  # Joining a game from the website starts Sober as a child of the browser, and
+  # helium's wrapper exports these two pointing into /nix/store, which the
+  # sandbox can't see. With ALSA_PLUGIN_DIR set, ALSA can't load its pulse plugin
+  # and Sober crashes at audio init.
+  services.flatpak.overrides.settings."org.vinegarhq.Sober".Context.unset-environment = [
+    "ALSA_PLUGIN_DIR"
+    "FONTCONFIG_FILE"
+  ];
+
   # Text-input-in-niri fix. Sober is SDL3-based; under niri its native-Wayland
   # (Vulkan) path swallows keystrokes in chat/text boxes while WASD and game
   # shortcuts still work — an nvidia + niri combination (niri#2682, sober#1771).
