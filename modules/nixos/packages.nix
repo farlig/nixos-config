@@ -44,6 +44,7 @@ in
     btop
     inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default
     equibop
+    discord
     firefox
     inputs.helium.packages.${pkgs.stdenv.hostPlatform.system}.default
     # bitwarden-desktop is installed per-host from home/programs/bitwarden.nix
