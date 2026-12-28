@@ -3,6 +3,15 @@
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-unstable";
+
+    # The flake is a flake-parts module tree (dendritic pattern): every .nix
+    # file under ./modules is a flake-parts module, loaded by import-tree.
+    flake-parts = {
+      url = "github:hercules-ci/flake-parts";
+      inputs.nixpkgs-lib.follows = "nixpkgs";
+    };
+    import-tree.url = "github:vic/import-tree";
+
     chaotic.url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
 
     # Declarative Flatpak management. Used for the apps that are only shipped
@@ -58,21 +67,10 @@
     };
   };
 
-  outputs = { self, nixpkgs, ... }@inputs:
-    let
-      # A host is just its own folder under ./hosts. Everything shared lives in
-      # ./modules/nixos (imported once, from the host module).
-      mkHost = hostName: nixpkgs.lib.nixosSystem {
-        specialArgs = { inherit inputs hostName; };
-        modules = [ ./hosts/${hostName} ];
-      };
-    in {
-      nixosConfigurations = {
-        antonixos = mkHost "antonixos";
-        xps13     = mkHost "xps13";
-        bank      = mkHost "bank";
-      };
-    };
+  # Every .nix file under ./modules is a flake-parts module; paths containing
+  # `/_` are skipped. Hosts are defined in modules/flake/hosts.nix.
+  outputs = inputs:
+    inputs.flake-parts.lib.mkFlake { inherit inputs; } (inputs.import-tree ./modules);
 
   # Binary caches are declared in modules/nixos/caches.nix, not in a `nixConfig`
   # block here. See the note in that file before adding one back for first-build
