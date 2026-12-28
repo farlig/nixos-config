@@ -9,6 +9,7 @@ let
 in
 {
   flake.nixosConfigurations = {
+    xps13 = mkHost [ nixos.base nixos.desktop nixos.xps13 ];
     antonixos = mkHost [ nixos.base nixos.desktop nixos.antonixos ];
     bank = mkHost [ nixos.base nixos.bank ];
   };
