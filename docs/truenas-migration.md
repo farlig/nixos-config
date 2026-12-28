@@ -7,15 +7,14 @@ install and cutover described below.
 
 ## What changed in the repo
 
-- `hosts/bank/` — new headless host: ZFS pool `vault` import, autoscrub + trim,
-  sanoid snapshots, Docker, NFS server, key-only SSH, passwordless sudo for
-  wheel, `localadm` (uid/gid 3000). `hardware-configuration.nix` there is a
-  **placeholder** to regenerate on the box.
-- `modules/nixos/base.nix` — host-agnostic foundation (nix, locale, networking,
-  boot, users, caches, stateVersion). `bank` imports this directly.
-- `modules/nixos/default.nix` — now the desktop/laptop bundle (base + GUI stack).
-  antonixos/xps13 unchanged.
-- `modules/nixos/network-share.nix` — now mounts `bank:/mnt/vault/data`.
+- `modules/hosts/bank/` — the headless host, one file per feature: ZFS pool
+  `vault` import, autoscrub + trim, sanoid snapshots, Docker, NFS server,
+  key-only SSH, passwordless sudo for wheel, `localadm` (uid/gid 3000).
+  `_hardware-configuration.nix` there is a **placeholder** to regenerate on the box.
+- `modules/base/` — host-agnostic foundation (`nixos.base`: nix, locale,
+  networking, boot, users, caches, stateVersion). `bank` is built from this.
+- `modules/desktop/` — the desktop/laptop profile (`nixos.desktop`, GUI stack).
+- `modules/desktop/network-share.nix` — mounts bank's exports on the desktops.
 
 ## Box inventory (source of the config)
 
@@ -74,9 +73,9 @@ nixos-generate-config --root /mnt
 # Get the flake (git may need: nix-shell -p git)
 git clone https://github.com/farlig/nixos-config /mnt/root/nixos-config
 cp /mnt/etc/nixos/hardware-configuration.nix \
-   /mnt/root/nixos-config/hosts/bank/hardware-configuration.nix
+   /mnt/root/nixos-config/modules/hosts/bank/_hardware-configuration.nix
 cd /mnt/root/nixos-config
-git add hosts/bank/hardware-configuration.nix   # so the flake sees the real file
+git add modules/hosts/bank/_hardware-configuration.nix   # so the flake sees the real file
 
 nixos-install --flake .#bank    # sets a root password at the end — set one
 reboot

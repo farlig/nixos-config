@@ -20,7 +20,7 @@
 
     # Prebuilt, weekly-updated nix-index database (nixos-unstable). Backs comma
     # (`,`) so it can run programs without installing them, with no local
-    # `nix-index` run needed. Home-manager module in home/programs/comma.nix.
+    # `nix-index` run needed. Home-manager module in modules/base/comma.nix.
     nix-index-database = {
       url = "github:nix-community/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -72,7 +72,7 @@
   outputs = inputs:
     inputs.flake-parts.lib.mkFlake { inherit inputs; } (inputs.import-tree ./modules);
 
-  # Binary caches are declared in modules/nixos/caches.nix, not in a `nixConfig`
+  # Binary caches are declared in modules/base/caches.nix, not in a `nixConfig`
   # block here. See the note in that file before adding one back for first-build
   # bootstrapping on a fresh machine.
 }

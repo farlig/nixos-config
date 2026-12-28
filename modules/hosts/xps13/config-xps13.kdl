@@ -79,7 +79,7 @@ spawn-at-startup "noctalia"
 
 spawn-at-startup "equibop"
 
-// Bitwarden (Flatpak build on this host — see home/programs/bitwarden-flatpak.nix).
+// Bitwarden (Flatpak build on this host — see bitwarden-flatpak.nix).
 // Autostarted here rather than via the app's own "start on login": declaring
 // ~/.config/autostart/bitwarden.desktop via home-manager lands it as a read-only
 // /nix/store symlink, and Bitwarden writes to that exact path on launch, hitting
@@ -89,7 +89,7 @@ spawn-at-startup "equibop"
 spawn-at-startup "flatpak" "run" "com.bitwarden.desktop" "--autostart"
 
 // KDE Connect tray icon (the daemon itself is dbus-activated; firewall
-// ports are opened by programs.kdeconnect in modules/nixos/desktop.nix).
+// ports are opened by programs.kdeconnect in modules/desktop/kdeconnect.nix).
 spawn-at-startup "kdeconnect-indicator"
 
 // Track the most-recently-active MPRIS player from session start so the

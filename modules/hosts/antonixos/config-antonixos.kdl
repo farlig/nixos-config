@@ -98,7 +98,7 @@ spawn-at-startup "equibop"
 spawn-at-startup "bitwarden" "--autostart"
 
 // KDE Connect tray icon (the daemon itself is dbus-activated; firewall
-// ports are opened by programs.kdeconnect in modules/nixos/desktop.nix).
+// ports are opened by programs.kdeconnect in modules/desktop/kdeconnect.nix).
 spawn-at-startup "kdeconnect-indicator"
 
 spawn-at-startup "steam"
