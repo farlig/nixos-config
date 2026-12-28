@@ -1,7 +1,7 @@
 { inputs, config, ... }:
 
 # The machines. Each is a NixOS system built from a few aspects: nixos.base on
-# every host, nixos.desktop (which includes base) on the desktop/laptop, and the
+# every host, nixos.desktop on top of it on the desktop/laptop, and the
 # host's own aspect, assembled from the files in modules/hosts/<name>.
 let
   inherit (config.flake.modules) nixos;
@@ -9,6 +9,7 @@ let
 in
 {
   flake.nixosConfigurations = {
+    antonixos = mkHost [ nixos.base nixos.desktop nixos.antonixos ];
     bank = mkHost [ nixos.base nixos.bank ];
   };
 }

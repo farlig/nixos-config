@@ -7,7 +7,6 @@ let
 in
 {
   flake.nixosConfigurations = {
-    antonixos = mkHost "antonixos";
     xps13 = mkHost "xps13";
   };
 }
